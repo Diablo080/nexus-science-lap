@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXUS SCIENCE LAB</title>
+<style>
+:root{--bg:#eef3f9;--p:#fff;--ink:#0e1a2b;--mu:#566880;--ln:#d3dce8;--a1:#0b8aa8;--a2:#6a45f0;--a3:#c26a00;--a4:#178a47;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#090f1d;--p:#111a2d;--ink:#e5ecf6;--mu:#8fa1bb;--ln:#22314d;--a1:#22d3ee;--a2:#a78bfa;--a3:#fbbf24;--a4:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#090f1d;--p:#111a2d;--ink:#e5ecf6;--mu:#8fa1bb;--ln:#22314d;--a1:#22d3ee;--a2:#a78bfa;--a3:#fbbf24;--a4:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(color-mix(in srgb,var(--ln) 40%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ln) 40%,transparent) 1px,transparent 1px);background-size:36px 36px;color:var(--ink);font:15px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--p);border-bottom:1px solid var(--ln)}
+.logo{flex:1;color:var(--ink);font-weight:800;letter-spacing:.06em;text-decoration:none}.logo b{color:var(--a1)}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;max-width:100%}
+button,.btn{cursor:pointer}button:hover,.btn:hover{border-color:var(--a1)}button:disabled{opacity:.5;cursor:default}
+.btn{display:inline-block;align-self:flex-start;padding:6px 14px;border:1px solid var(--a1);border-radius:8px;color:var(--a1);text-decoration:none}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:16px}
+a{color:var(--a1)}.mu{color:var(--mu)}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:14px}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.2;margin:18px 0 8px}h3,h4{margin:0 0 6px}p{margin:0 0 8px}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+.g3 .card{margin:0;display:flex;flex-direction:column;gap:6px}
+.pv svg{width:100%;height:56px;display:block}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.bd{font-size:11px;border:1px solid var(--ln);border-radius:20px;padding:0 8px;color:var(--mu)}
+.flt{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+#q{width:100%;font-size:17px;padding:12px 14px}
+.ws{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media(max-width:900px){.ws{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%;touch-action:pan-y}#cv{height:340px}.gc{height:190px;margin-bottom:8px}
+@media(max-width:600px){#cv{height:260px}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-bottom:10px}.row label{grid-column:1/-1;font-size:13px;color:var(--mu)}
+.row.t{display:flex;gap:8px;align-items:center}.row input[type=range]{padding:0;width:100%}.row input[type=number]{width:88px}.row input[type=text],.row select{grid-column:1/-1}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}.res div{background:var(--bg);border-radius:8px;padding:6px 8px}
+.res small{display:block;color:var(--mu);font-size:11px}.res b{font-size:14px;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.eq{font:13px ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate;text-align:left;white-space:pre;overflow-x:auto}
+.warn{border-inline-start:3px solid var(--a3);background:var(--p);padding:6px 10px;margin-bottom:10px;font-size:13px}
+.crumb{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="app"></main>
+<script>
+(()=>{'use strict';
+const TAU=2*Math.PI,$=s=>document.querySelector(s),
+LS=(k,d)=>{try{const v=localStorage.getItem('nsl:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+SV=(k,v)=>{try{localStorage.setItem('nsl:'+k,JSON.stringify(v))}catch(e){}};
+let lang=LS('lang','ar'),theme=LS('theme','dark'),fav=LS('fav',[]),rec=LS('rec',[]),cnt=LS('cnt',{}),pal={},ws=null,lastF=x=>x*x,last=performance.now();
+const flt={q:'',cat:'',kind:'',dim:'',lvl:'',sort:'new'};
+// Every UI string is "arabic|english"; B() picks the active language.
+const B=s=>{const i=s.indexOf('|');return i<0?s:lang==='ar'?s.slice(0,i):s.slice(i+1)};
+const T={home:'الرئيسية|Home',hero:'مختبر العلوم التفاعلي|Interactive science laboratory',sub:'غيّر المتغيرات وشاهد المعادلات والرسوم والقياسات تتحدّث لحظيًا.|Change a variable and watch equations, graphs and measurements update live.',ph:'ابحث عن محاكاة…|Search simulations…',all:'الكل|All',cat:'المادة|Subject',type:'النوع|Type',math:'رياضيات|Mathematics',phys:'فيزياء|Physics',lvl:'المستوى|Level',sort:'الترتيب|Sort',newest:'الأحدث|Newest',pop:'الأكثر استخدامًا|Most used',open:'افتح|Open',none:'لا نتائج مطابقة.|No matching simulations.',recent:'فُتحت مؤخرًا|Recently opened',favs:'المفضلة|Favorites',lib:'مكتبة المحاكاة|Simulation library',subj:'التصفح حسب المادة|Browse by subject',soon:'قريبًا|Coming soon',how:'اختر محاكاة، حرّك المتحكمات، وراقب المعادلة والرسوم والقياسات وهي تتحدّث لحظيًا. كل النتائج تُحسب من معادلات حقيقية: حلول تحليلية أو تكامل RK4.|Pick a simulation, move the controls and watch the equation, graphs and measurements update live. Everything is computed from real equations: closed-form solutions or RK4 integration.',play:'تشغيل|Play',pause:'إيقاف مؤقت|Pause',restart:'إعادة|Restart',speed:'السرعة|Speed',params:'المتغيرات|Parameters',results:'القياسات الحية|Live results',graphs:'الرسوم البيانية|Graphs',presets:'إعدادات جاهزة|Presets',pname:'اسم الإعداد|Preset name',save:'حفظ|Save',resetp:'القيم الافتراضية|Reset defaults',learn:'التعلّم|Learn',related:'تجارب مقترحة|Related experiments',fav:'مفضلة|Favorite',hint:'sin cos tan exp ln log sqrt abs pi e ^|sin cos tan exp ln log sqrt abs pi e ^',ov:'نظرة عامة|Overview',asm:'الافتراضات والوحدات|Assumptions & units',exp:'جرّب|Experiments'};
+const t=k=>B(T[k]);
+const LV=['مبتدئ|Beginner','متوسط|Intermediate','متقدم|Advanced'];
+const CATS=[['math','الرياضيات|Mathematics'],['mech','الميكانيكا الكلاسيكية|Classical Mechanics'],['waves','الموجات والبصريات|Waves & Optics'],['em','الكهرباء والمغناطيسية|Electricity & Magnetism'],['thermo','الديناميكا الحرارية|Thermodynamics'],['modern','الفيزياء الحديثة|Modern Physics'],['astro','الفلك والفضاء|Astronomy & Space'],['chem','الكيمياء|Chemistry'],['bio','الأحياء وعلوم أخرى|Biology & Earth Science']];
+const h=(tag,a,...k)=>{const e=document.createElement(tag);for(const n in a||{}){const v=a[n];if(n.slice(0,2)==='on')e.addEventListener(n.slice(2),v);else if(n==='class')e.className=v;else if(v!==false&&v!=null)e.setAttribute(n,v===true?'':v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false));return e},
+f2=(v,d=2)=>!isFinite(v)?'—':v!==0&&(Math.abs(v)<1e-3||Math.abs(v)>=1e5)?v.toExponential(2):v.toFixed(d),
+sg=v=>(v<0?'− ':'+ ')+f2(Math.abs(v)),
+nice=r=>{const e=10**Math.floor(Math.log10(r)),m=r/e;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*e},
+norm=s=>s.toLowerCase().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.direction='ltr';return{ctx:x,w,h}}
+function arrow(x,a,b,dx,dy,col){const L=Math.hypot(dx,dy);if(L<2)return;x.strokeStyle=x.fillStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(a,b);x.lineTo(a+dx,b+dy);x.stroke();
+ const q=Math.atan2(dy,dx);x.beginPath();x.moveTo(a+dx,b+dy);x.lineTo(a+dx-8*Math.cos(q-.4),b+dy-8*Math.sin(q-.4));x.lineTo(a+dx-8*Math.cos(q+.4),b+dy-8*Math.sin(q+.4));x.fill()}
+
+// Generic line graph: series are {f(x)} or {pts:[[x,y]]}; hover shows a tooltip, g.cur draws the time cursor.
+function graph(c,g){const{ctx:x,w,h}=fit(c);x.clearRect(0,0,w,h);x.font='11px system-ui,sans-serif';
+ const l=46,r=8,tp=22,bt=28,pw=w-l-r,ph=h-tp-bt,[x0,x1]=g.xr,N=Math.max(40,pw>>1),
+ D=g.series.map(s=>s.f?Array.from({length:N+1},(_,i)=>{const u=x0+(x1-x0)*i/N;return[u,s.f(u)]}):s.pts);
+ let lo=1/0,hi=-1/0;D.forEach(d=>d.forEach(q=>{if(isFinite(q[1])){lo=Math.min(lo,q[1]);hi=Math.max(hi,q[1])}}));
+ if(!isFinite(lo)){lo=-1;hi=1}if(hi-lo<1e-9){lo-=1;hi+=1}const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
+ const X=u=>l+(u-x0)/(x1-x0)*pw,Y=u=>tp+(hi-u)/(hi-lo)*ph,tk=(a,b,fn)=>{const st=nice((b-a)/5);for(let k=Math.ceil(a/st-1e-9);k*st<=b+st*1e-9;k++)fn(k*st)};
+ x.strokeStyle=pal.ln;x.fillStyle=pal.mu;x.lineWidth=1;
+ tk(lo,hi,v=>{const y=Y(v);x.beginPath();x.moveTo(l,y);x.lineTo(l+pw,y);x.stroke();x.textAlign='right';x.fillText(+v.toPrecision(3),l-4,y+4)});
+ tk(x0,x1,v=>{const u=X(v);x.beginPath();x.moveTo(u,tp);x.lineTo(u,tp+ph);x.stroke();x.textAlign='center';x.fillText(+v.toPrecision(3),u,h-14)});
+ if(lo<0&&hi>0){x.strokeStyle=pal.mu;x.beginPath();x.moveTo(l,Y(0));x.lineTo(l+pw,Y(0));x.stroke()}
+ x.textAlign='right';x.fillText(g.xl,w-r,h-2);
+ let lx=l;x.textAlign='left';if(g.title){x.fillStyle=pal.ink;x.fillText(B(g.title),lx,13);lx+=x.measureText(B(g.title)).width+14}
+ g.series.forEach(s=>{if(!s.lab)return;x.fillStyle=s.col;x.fillRect(lx,6,10,3);x.fillStyle=pal.mu;x.fillText(s.lab,lx+14,13);lx+=x.measureText(s.lab).width+28});
+ x.save();x.beginPath();x.rect(l,tp,pw,ph);x.clip();
+ D.forEach((d,i)=>{const s=g.series[i];x.beginPath();x.strokeStyle=s.col;x.lineWidth=2;x.setLineDash(s.dash?[6,4]:[]);let on=0;
+  d.forEach(q=>{if(!isFinite(q[1])){on=0;return}on?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1]));on=1});x.stroke()});x.setLineDash([]);
+ if(g.cur!=null&&g.cur>=x0&&g.cur<=x1){x.strokeStyle=pal.mu;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(g.cur),tp);x.lineTo(X(g.cur),tp+ph);x.stroke();x.setLineDash([]);
+  g.series.forEach(s=>{if(s.f){x.fillStyle=s.col;x.beginPath();x.arc(X(g.cur),Y(s.f(g.cur)),4,0,TAU);x.fill()}})}
+ x.restore();
+ if(!c._h){c._h=1;c.addEventListener('pointermove',e=>{c._hx=e.clientX-c.getBoundingClientRect().left});c.addEventListener('pointerleave',()=>{c._hx=null})}
+ if(c._hx!=null&&c._hx>=l&&c._hx<=l+pw){const u=x0+(c._hx-l)/pw*(x1-x0);x.strokeStyle=pal.ink;x.beginPath();x.moveTo(c._hx,tp);x.lineTo(c._hx,tp+ph);x.stroke();
+  const ls=[g.xl.split(' ')[0]+' = '+f2(u,3)];
+  g.series.forEach((s,i)=>{let y;if(s.f)y=s.f(u);else{let bd=1/0;D[i].forEach(q=>{const dd=Math.abs(q[0]-u);if(dd<bd){bd=dd;y=q[1]}})}ls.push((s.lab||'y')+' = '+f2(y,3))});
+  const bx=Math.min(c._hx+8,w-118);x.globalAlpha=.92;x.fillStyle=pal.bg;x.fillRect(bx,tp+2,110,ls.length*14+6);x.globalAlpha=1;x.fillStyle=pal.ink;x.textAlign='left';
+  ls.forEach((s,i)=>x.fillText(s,bx+5,tp+16+i*14))}}
+
+// Safe expression parser (recursive descent, no eval): + - * / ^, implicit multiplication, x, pi, e and common functions.
+function compile(src){const s=src.toLowerCase().replace(/\s+/g,''),tk=s.match(/\d*\.?\d+(?:e[+-]?\d+)?|[a-z]+|[-+*/^(),]/g)||[];
+ if(!tk.length||tk.join('').length!==s.length)throw Error('syntax');
+ const F={sin:Math.sin,cos:Math.cos,tan:Math.tan,exp:Math.exp,ln:Math.log,log:Math.log10,sqrt:Math.sqrt,abs:Math.abs,asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh};
+ let i=0;const pk=()=>tk[i],nx=()=>tk[i++],bad=()=>{throw Error('syntax')};
+ const ex=()=>{let a=tm();while(pk()==='+'||pk()==='-'){const o=nx(),b=tm(),l=a;a=o==='+'?x=>l(x)+b(x):x=>l(x)-b(x)}return a},
+ tm=()=>{let a=un();for(;;){const q=pk();if(q==='*'||q==='/'){nx();const b=un(),l=a;a=q==='*'?x=>l(x)*b(x):x=>l(x)/b(x)}else if(q&&(/^[a-z]/.test(q)||q==='(')){const b=un(),l=a;a=x=>l(x)*b(x)}else return a}},
+ un=()=>pk()==='-'?(nx(),(a=>x=>-a(x))(un())):pk()==='+'?(nx(),un()):pw(),
+ pw=()=>{const a=at();if(pk()==='^'){nx();const b=un();return x=>Math.pow(a(x),b(x))}return a},
+ cl=a=>{if(nx()!==')')bad();return a},
+ at=()=>{const q=nx();if(q===undefined)bad();if(/^[\d.]/.test(q)){const v=parseFloat(q);return()=>v}
+  if(q==='(')return cl(ex());if(q==='x')return x=>x;if(q==='pi')return()=>Math.PI;if(q==='e')return()=>Math.E;
+  if(F[q]){if(nx()!=='(')bad();const a=cl(ex()),f=F[q];return x=>f(a(x))}return bad()};
+ const r=ex();if(i<tk.length)bad();return r}
+
+// Composite rules on [a,b] with n subdivisions (Simpson needs even n).
+function integ(f,a,b,n,m){const h2=(b-a)/n;let s=0,i;
+ if(m==='L'){for(i=0;i<n;i++)s+=f(a+i*h2)}else if(m==='R'){for(i=1;i<=n;i++)s+=f(a+i*h2)}else if(m==='M'){for(i=0;i<n;i++)s+=f(a+(i+.5)*h2)}
+ else if(m==='T'){s=(f(a)+f(b))/2;for(i=1;i<n;i++)s+=f(a+i*h2)}
+ else{s=f(a)+f(b);for(i=1;i<n;i++)s+=f(a+i*h2)*(i%2?4:2);return s*h2/3}
+ return s*h2}
+const FN={x2:{n:'x²',f:x=>x*x,F:x=>x**3/3},x3:{n:'x³',f:x=>x**3,F:x=>x**4/4},sin:{n:'sin x',f:Math.sin,F:x=>-Math.cos(x)},cos:{n:'cos x',f:Math.cos,F:Math.sin},exp:{n:'eˣ',f:Math.exp,F:Math.exp}};
+const shape=(ty,th)=>ty==='square'?Math.sign(Math.sin(th)):ty==='tri'?2/Math.PI*Math.asin(Math.sin(th)):ty==='saw'?2*(th/TAU-Math.floor(th/TAU+.5)):Math.sin(th);
+
+// Simulation registry: add an object here (metadata + calc/draw/res/eq/gr) and it appears in the library automatically.
+// Time-based sims are pure functions of t (closed form or precomputed RK4), so frame rate never accumulates error.
+const SIMS=[
+{id:'wave',cat:'waves',kind:'phys',dim:'2D',lvl:1,added:4,pop:3,end:'free',pv:'M0 20C12 0 25 0 33 20S58 40 67 20S88 0 100 20',
+ title:'مُصوِّر الموجات والإشارات|Wave & Signal Visualizer',desc:'موجة جيبية متحركة مع الطور والإزاحة وتراكب موجتين.|Animated sinusoid with phase, offset and two-wave superposition.',
+ ctl:[{id:'A',t:'r',l:'السعة A|Amplitude A',u:'a.u.',min:0,max:5,step:.1,v:2},{id:'f',t:'r',l:'التردد f|Frequency f',u:'Hz',min:.1,max:5,step:.05,v:1},
+ {id:'ph',t:'r',l:'الطور φ|Phase φ',u:'rad',min:-3.14,max:3.14,step:.01,v:0},{id:'C',t:'r',l:'الإزاحة الرأسية C|Vertical offset C',u:'a.u.',min:-3,max:3,step:.1,v:0},
+ {id:'win',t:'r',l:'المدى الزمني|Time interval',u:'s',min:1,max:10,step:.5,v:4},
+ {id:'ty',t:'s',l:'نوع الموجة|Wave type',v:'sin',o:[['sin','جيبية|Sine'],['square','مربعة|Square'],['tri','مثلثية|Triangle'],['saw','سنّية|Sawtooth']]},
+ {id:'w2',t:'c',l:'موجة ثانية|Second wave',v:false},
+ {id:'A2',t:'r',l:'السعة A₂|Amplitude A₂',u:'a.u.',min:0,max:5,step:.1,v:1.5,show:p=>p.w2},{id:'f2',t:'r',l:'التردد f₂|Frequency f₂',u:'Hz',min:.1,max:10,step:.05,v:3,show:p=>p.w2},
+ {id:'ph2',t:'r',l:'الطور φ₂|Phase φ₂',u:'rad',min:-3.14,max:3.14,step:.01,v:0,show:p=>p.w2},{id:'sum',t:'c',l:'إظهار المجموع (تراكب)|Show sum (superposition)',v:true,show:p=>p.w2}],
+ pre:[['نبضات|Beats',{w2:true,f:2,f2:2.3,A:1.5,A2:1.5}],['موجة مربعة|Square wave',{ty:'square'}]],
+ learn:{ov:'الموجة الجيبية لبنة الإشارات: تحدّدها السعة A والتردد f (Hz) والطور φ (rad). جمع الموجات يفسّر النبضات ومزج الأصوات.|A sinusoid is the building block of signals, set by amplitude A, frequency f (Hz) and phase φ (rad). Adding waves explains beats and sound mixing.',
+ asm:'إشارات مثالية بلا ضجيج؛ المربعة والمثلثية والسنّية تستخدم θ = 2πft + φ نفسها. T = 1/f وω = 2πf.|Ideal noise-free signals; square, triangle and sawtooth share θ = 2πft + φ. T = 1/f, ω = 2πf.',
+ exp:'اجعل f₁=2 وf₂=2.3 بسعتين متساويتين: يظهر نبض بتردد 0.3 Hz. الطور يزيح الموجة ولا يغيّر دورها.|Set f₁=2, f₂=2.3 with equal amplitudes: a 0.3 Hz beat appears. Phase shifts the wave but never changes its period.'},
+ calc(p){const w1=t=>p.A*shape(p.ty,TAU*p.f*t+p.ph)+p.C,w2=t=>p.A2*shape(p.ty,TAU*p.f2*t+p.ph2),sm=t=>w1(t)+w2(t);let mx=-1/0,mn=1/0;
+  if(p.w2)for(let i=0;i<8000;i++){const y=sm(i*.005);mx=Math.max(mx,y);mn=Math.min(mn,y)}return{w1,w2,sm,mx,mn,span:p.win}},
+ sr(p,d){const s=[{f:d.w1,col:pal.a1,lab:'y₁'}];if(p.w2){s.push({f:d.w2,col:pal.a2,lab:'y₂'});if(p.sum)s.push({f:d.sm,col:pal.a3,lab:'y₁+y₂'})}return s},
+ draw(c,p,d,t){graph(c,{series:this.sr(p,d),xr:[t-p.win,t],cur:t,xl:'t (s)',title:'مخطط الإشارة (يتحرك مع الزمن)|Scope view (scrolls with time)'})},
+ res(p,d,t){const r=[['الدور T₁|Period T₁',f2(1/p.f,3),'s'],['التردد الزاوي ω₁|Angular freq. ω₁',f2(TAU*p.f,3),'rad/s'],['القيمة العظمى|Maximum',f2(p.C+p.A),'a.u.'],['القيمة الصغرى|Minimum',f2(p.C-p.A),'a.u.'],['y₁(t)',f2(d.w1(t),3),'a.u.']];
+  if(p.w2)r.push(['T₂',f2(1/p.f2,3),'s'],['ω₂',f2(TAU*p.f2,3),'rad/s'],['max(y₁+y₂) ≈',f2(d.mx),'a.u.'],['min(y₁+y₂) ≈',f2(d.mn),'a.u.'],['y₁+y₂ (t)',f2(d.sm(t),3),'a.u.']);return r},
+ eq(p){const n={sin:'sin',square:'sq',tri:'tri',saw:'saw'}[p.ty],e=[`y₁(t) = ${f2(p.A)}·${n}(2π·${f2(p.f)}·t ${sg(p.ph)}) ${sg(p.C)}`,`T = 1/f = ${f2(1/p.f,3)} s,  ω = 2πf = ${f2(TAU*p.f,3)} rad/s`];
+  if(p.w2)e.push(`y₂(t) = ${f2(p.A2)}·${n}(2π·${f2(p.f2)}·t ${sg(p.ph2)})`,'y(t) = y₁(t) + y₂(t)');return e},
+ gr(p,d,t){return[{title:'y(t) على المدى الكامل|y(t) over the full interval',series:this.sr(p,d),xr:[0,p.win],cur:t%p.win,xl:'t (s)'}]}},
+
+{id:'integral',cat:'math',kind:'math',dim:'2D',lvl:2,added:3,pop:2,pv:'M0 40V28h15V20h15V13h15V10h15V12h15V17h15V25h10V40Z',
+ title:'مختبر التكامل العددي|Numerical Integration Lab',desc:'ريمان وشبه المنحرف وسمبسون مع الخطأ مقابل n.|Riemann, trapezoid and Simpson rules with error versus n.',
+ ctl:[{id:'fn',t:'s',l:'الدالة|Function',v:'x2',o:[['x2','x²'],['x3','x³'],['sin','sin x'],['cos','cos x'],['exp','eˣ'],['custom','مخصّصة|Custom']]},
+ {id:'ex',t:'t',l:'الصيغة f(x)|Expression f(x)',v:'x^2*sin(x)',show:p=>p.fn==='custom'},
+ {id:'a',t:'r',l:'الحد الأدنى a|Lower bound a',min:-10,max:10,step:.1,v:0},{id:'b',t:'r',l:'الحد الأعلى b|Upper bound b',min:-10,max:10,step:.1,v:3},
+ {id:'n',t:'r',l:'عدد التقسيمات n|Subdivisions n',min:1,max:200,step:1,v:10},
+ {id:'m',t:'s',l:'الطريقة|Method',v:'M',o:[['L','ريمان الأيسر|Left Riemann'],['R','ريمان الأيمن|Right Riemann'],['M','ريمان الأوسط|Midpoint Riemann'],['T','شبه المنحرف|Trapezoidal'],['S','سمبسون|Simpson']]}],
+ pre:[['sin على [0, π]|sin on [0, π]',{fn:'sin',a:0,b:Math.PI,n:4,m:'S'}],['x² على [0, 2]|x² on [0, 2]',{fn:'x2',a:0,b:2,n:10,m:'L'}]],
+ learn:{ov:'التكامل المحدد هو المساحة الجبرية بين المنحنى ومحور x. تقرّبه القواعد العددية بمستطيلات أو شبه منحرفات أو قطوع مكافئة، وتتحسن الدقة بزيادة n.|A definite integral is the signed area between the curve and the x-axis. Numerical rules use rectangles, trapezoids or parabolas, and accuracy improves as n grows.',
+ asm:'خطأ اليمين/اليسار ∝ 1/n، الوسط وشبه المنحرف ∝ 1/n²، سمبسون ∝ 1/n⁴ (n زوجي). القيمة الدقيقة من الدالة الأصلية؛ وللدوال المخصّصة مرجع سمبسون n=20000.|Left/right error ∝ 1/n, midpoint and trapezoid ∝ 1/n², Simpson ∝ 1/n⁴ (n even). Exact values use antiderivatives; custom functions use a Simpson reference (n = 20000).',
+ exp:'جرّب sin x على [0, π] مع n=4 وقارن الطرق في رسم الخطأ. زيادة n قد لا تفيد قرب نقاط التفرّد مثل 1/x عند 0.|Try sin x on [0, π] with n = 4 and compare methods in the error graph. More n may not help near singularities such as 1/x at 0.'},
+ calc(p){let f,F,err=0;const fe=FN[p.fn];if(fe){f=fe.f;F=fe.F}else{try{f=compile(p.ex);lastF=f}catch(e){err=1;f=lastF}}
+  let a=p.a,b=p.b,sw=0;if(a>b){[a,b]=[b,a];sw=1}
+  const ne=p.m==='S'&&p.n%2?p.n+1:p.n,ap=a===b?0:integ(f,a,b,ne,p.m);let ex,ref=0;
+  if(F)ex=F(b)-F(a);else{ex=a===b?0:integ(f,a,b,20000,'S');ref=1}
+  const E=['L','R','M','T','S'].map(m=>({m,pts:[]}));
+  for(let k=1;k<=10;k++){const n=2**k;E.forEach(e=>{const v=a===b?0:integ(f,a,b,n,e.m);e.pts.push([Math.log10(n),Math.log10(Math.max(Math.abs(v-ex),1e-16))])})}
+  return{f,a,b,sw,err,ne,ap,ex,ref,E,span:0}},
+ draw(c,p,d){const{ctx:x,w,h}=fit(c);x.clearRect(0,0,w,h);const l=40,r=14,tp=14,bt=28,pw=w-l-r,ph=h-tp-bt,{a,b,f}=d,xa=a===b?a-1:a,xb=a===b?b+1:b;
+  let lo=0,hi=0;const N=300,ys=[];for(let i=0;i<=N;i++){const y=f(xa+(xb-xa)*i/N);ys.push(y);if(isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y)}}
+  if(hi-lo<1e-9)hi=lo+1;const pd=(hi-lo)*.1;lo-=pd;hi+=pd;
+  const X=u=>l+(u-xa)/(xb-xa)*pw,Y=u=>tp+(hi-u)/(hi-lo)*ph,n=d.ne,hh=(xb-xa)/n,col=v=>v>=0?pal.a1:pal.a3;
+  const poly=(pts,v)=>{x.beginPath();pts.forEach((q,i)=>i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1])));x.closePath();x.globalAlpha=.3;x.fillStyle=col(v);x.fill();x.globalAlpha=.8;x.strokeStyle=col(v);x.lineWidth=1;x.stroke();x.globalAlpha=1};
+  if(a<b){if(p.m==='S'){for(let i=0;i<n;i+=2){const u0=xa+i*hh,y0=f(u0),y1=f(u0+hh),y2=f(u0+2*hh),pts=[[u0,0]];
+    for(let j=0;j<=12;j++){const s=2*j/12;pts.push([u0+s*hh,y0+(y1-y0)*s+(y2-2*y1+y0)*s*(s-1)/2])}pts.push([u0+2*hh,0]);poly(pts,y0+4*y1+y2)}}
+   else for(let i=0;i<n;i++){const u0=xa+i*hh,u1=u0+hh,fa=f(u0),fb=f(u1);let q;
+    if(p.m==='L')q=[[u0,0],[u0,fa],[u1,fa],[u1,0]];else if(p.m==='R')q=[[u0,0],[u0,fb],[u1,fb],[u1,0]];
+    else if(p.m==='M'){const fm=f(u0+hh/2);q=[[u0,0],[u0,fm],[u1,fm],[u1,0]]}else q=[[u0,0],[u0,fa],[u1,fb],[u1,0]];poly(q,q[1][1]+q[2][1])}}
+  x.strokeStyle=pal.mu;x.lineWidth=1;x.beginPath();x.moveTo(l,Y(0));x.lineTo(l+pw,Y(0));x.stroke();
+  x.strokeStyle=pal.ink;x.lineWidth=2;x.beginPath();let on=0;ys.forEach((y,i)=>{const px=X(xa+(xb-xa)*i/N);if(isFinite(y)){on?x.lineTo(px,Y(y)):x.moveTo(px,Y(y));on=1}else on=0});x.stroke();
+  x.fillStyle=pal.mu;x.font='11px system-ui';x.textAlign='left';x.fillText('a = '+f2(a),l,h-10);x.textAlign='right';x.fillText('b = '+f2(b),l+pw,h-10);x.fillText(f2(hi),l-4,tp+8);x.fillText(f2(lo),l-4,tp+ph)},
+ warn(p,d){const w=[];if(d.sw)w.push('a > b: تم تبديل الحدّين|a > b: bounds swapped');if(d.err)w.push('صيغة غير صالحة؛ استُخدمت آخر دالة صحيحة|Invalid expression; last valid function kept');
+  if(p.m==='S'&&p.n%2)w.push('سمبسون يتطلب n زوجيًا؛ استُخدم n+1|Simpson needs even n; n+1 was used');if(!isFinite(d.ap)||!isFinite(d.ex))w.push('الدالة غير معرّفة أو غير محدودة على جزء من المجال|Function undefined or unbounded on part of the interval');return w},
+ res(p,d){const ab=Math.abs(d.ap-d.ex);return[['التقريب|Approximation',f2(d.ap,6),''],[d.ref?'مرجع عددي (سمبسون n=20000)|Numerical reference (Simpson n=20000)':'القيمة الدقيقة|Exact value',f2(d.ex,6),''],
+  ['الخطأ المطلق|Absolute error',f2(ab,8),''],['الخطأ النسبي|Relative error',Math.abs(d.ex)>1e-12?f2(ab/Math.abs(d.ex)*100,6):'—','%'],['h = Δx',f2((d.b-d.a)/d.ne,5),''],['n',d.ne,'']]},
+ eq(p,d){const M={L:'Lₙ = h·Σ f(a + i·h),  i = 0…n−1',R:'Rₙ = h·Σ f(a + i·h),  i = 1…n',M:'Mₙ = h·Σ f(a + (i+½)h),  i = 0…n−1',T:'Tₙ = (h/2)[f(a) + 2Σf(xᵢ) + f(b)]',S:'Sₙ = (h/3)[f(a) + 4Σf(x_odd) + 2Σf(x_even) + f(b)]'},nm=FN[p.fn]?FN[p.fn].n:p.ex;
+  return[`∫[${f2(d.a)}, ${f2(d.b)}] ${nm} dx ≈ ${f2(d.ap,6)}`,M[p.m],`h = (b − a)/n = (${f2(d.b)} − ${f2(d.a)})/${d.ne} = ${f2((d.b-d.a)/d.ne,5)}`]},
+ gr(p,d){const cl=[pal.a1,pal.a2,pal.a3,pal.a4,pal.mu];return[{title:'الخطأ مقابل n (لوغاريتمي)|Error vs n (log–log)',series:d.E.map((e,i)=>({pts:e.pts,col:cl[i],lab:e.m,dash:e.m!==p.m})),xr:[Math.log10(2),Math.log10(1024)],cur:Math.log10(d.ne),xl:'log₁₀ n'}]}},
+
+{id:'projectile',cat:'mech',kind:'phys',dim:'2D',lvl:1,added:2,pop:5,end:'stop',pv:'M2 38Q50 -28 98 38',
+ title:'محاكي حركة المقذوفات|Projectile Motion Simulator',desc:'مسار ومتجهات وقياسات مع مقاومة هواء اختيارية (RK4).|Trajectory, vectors and measurements with optional air drag (RK4).',
+ ctl:[{id:'v0',t:'r',l:'السرعة الابتدائية v₀|Initial speed v₀',u:'m/s',min:0,max:100,step:.5,v:25},{id:'ang',t:'r',l:'زاوية الإطلاق θ|Launch angle θ',u:'°',min:0,max:90,step:.5,v:45},
+ {id:'h0',t:'r',l:'الارتفاع الابتدائي h₀|Initial height h₀',u:'m',min:0,max:100,step:.5,v:0},{id:'g',t:'r',l:'تسارع الجاذبية g|Gravity g',u:'m/s²',min:.5,max:25,step:.01,v:9.81},
+ {id:'drag',t:'c',l:'مقاومة الهواء (تربيعية)|Air resistance (quadratic)',v:false},
+ {id:'m',t:'r',l:'الكتلة m|Mass m',u:'kg',min:.05,max:5,step:.005,v:.145,show:p=>p.drag},{id:'r',t:'r',l:'نصف القطر r|Radius r',u:'m',min:.01,max:.2,step:.001,v:.037,show:p=>p.drag}],
+ pre:[['القمر|Moon',{g:1.62}],['المريخ|Mars',{g:3.71}],['مع مقاومة الهواء|With air drag',{drag:true,v0:40}]],
+ learn:{ov:'تحت الجاذبية وحدها تبقى السرعة الأفقية ثابتة وتتغيّر الرأسية بانتظام، فيكون المسار قطعًا مكافئًا. v₀ (m/s)، θ (°)، h₀ (m)، g (m/s²).|Under gravity alone the horizontal velocity stays constant and the vertical one changes uniformly, giving a parabola. v₀ (m/s), θ (°), h₀ (m), g (m/s²).',
+ asm:'أرض مسطحة وg ثابت وجسم نقطي. المقاومة التربيعية F = ½ρC_dAv² (ρ=1.225 kg/m³، C_d=0.47) بطريقة RK4 وخطوة 2 ms؛ المتقطع هو حل الفراغ.|Flat Earth, constant g, point mass. Quadratic drag F = ½ρC_dAv² (ρ = 1.225 kg/m³, C_d = 0.47) is integrated with RK4 (Δt = 2 ms); dashed = vacuum solution.',
+ exp:'قارن 30° و45° و60° بدون مقاومة ثم معها: تنخفض أفضل زاوية عن 45°. الكتلة لا تؤثر في الفراغ.|Compare 30°, 45°, 60° without and with drag: the best angle falls below 45°. Mass does not matter in vacuum.'},
+ calc(p){const th=p.ang*Math.PI/180,vx=p.v0*Math.cos(th),vy=p.v0*Math.sin(th),g=p.g,k=.5*1.225*.47*Math.PI*p.r*p.r/p.m,
+  tv=(vy+Math.sqrt(vy*vy+2*g*p.h0))/g,vac={tf:tv,H:p.h0+(vy>0?vy*vy/(2*g):0),R:vx*tv,st:t=>[vx*t,p.h0+vy*t-.5*g*t*t,vx,vy-g*t]},o={vac,k};
+  if(!p.drag)Object.assign(o,{tf:vac.tf,H:vac.H,R:vac.R,st:vac.st,ac:()=>[0,-g]});
+  else{const dt=.002,D=s=>{const v=Math.hypot(s[2],s[3]);return[s[2],s[3],-k*v*s[2],-g-k*v*s[3]]},ad=(s,q,c)=>s.map((u,i)=>u+q[i]*c);
+   let s=[0,p.h0,vx,vy],Q=[0,...s],tt=0,H=p.h0;
+   for(let i=0;i<4e5;i++){const k1=D(s),k2=D(ad(s,k1,dt/2)),k3=D(ad(s,k2,dt/2)),k4=D(ad(s,k3,dt)),n=s.map((u,j)=>u+dt/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));
+    if(n[1]<0){const f=s[1]/(s[1]-n[1]);tt+=dt*f;s=s.map((u,j)=>u+(n[j]-u)*f);Q.push(tt,...s);break}
+    tt+=dt;s=n;Q.push(tt,...s);H=Math.max(H,s[1])}
+   const n5=Q.length/5,st=u=>{u=Math.max(0,Math.min(u,tt));const i=Math.max(0,Math.min(Math.floor(u/dt),n5-2)),a=Q.slice(5*i,5*i+5),b=Q.slice(5*i+5,5*i+10),f=b[0]>a[0]?(u-a[0])/(b[0]-a[0]):0;return[1,2,3,4].map(j=>a[j]+(b[j]-a[j])*f)};
+   Object.assign(o,{tf:tt,H,R:s[0],st,ac:q=>{const v=Math.hypot(q[2],q[3]);return[-k*v*q[2],-g-k*v*q[3]]}})}
+  o.span=Math.max(o.tf,.01);return o},
+ draw(c,p,d,t){const{ctx:x,w,h}=fit(c);x.clearRect(0,0,w,h);const m=30,xm=Math.max(d.R,d.vac.R,1)*1.06,ym=Math.max(d.H,d.vac.H,p.h0,1)*1.15,sc=Math.min((w-2*m)/xm,(h-2*m)/ym),X=u=>m+u*sc,Y=u=>h-m-u*sc,st=nice(60/sc);
+  x.globalAlpha=.5;x.fillStyle=pal.ln;x.fillRect(0,Y(0),w,m);x.globalAlpha=1;x.font='11px system-ui';x.lineWidth=1;x.strokeStyle=pal.ln;x.fillStyle=pal.mu;x.textAlign='center';
+  for(let u=0;u<=xm;u+=st){x.beginPath();x.moveTo(X(u),Y(0));x.lineTo(X(u),Y(ym));x.stroke();x.fillText(+u.toPrecision(3),X(u),h-m+14)}
+  x.textAlign='right';for(let u=st;u<=ym;u+=st){x.beginPath();x.moveTo(X(0),Y(u));x.lineTo(X(xm),Y(u));x.stroke();x.fillText(+u.toPrecision(3),m-5,Y(u)+4)}
+  const path=(fn,T1,n,col,dash,lw)=>{x.beginPath();x.strokeStyle=col;x.lineWidth=lw;x.setLineDash(dash?[6,5]:[]);for(let i=0;i<=n;i++){const q=fn(T1*i/n);i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1]))}x.stroke();x.setLineDash([])};
+  if(p.drag)path(d.vac.st,d.vac.tf,160,pal.mu,1,1.5);
+  x.globalAlpha=.35;path(d.st,d.tf,160,pal.mu,0,3);x.globalAlpha=1;path(d.st,Math.min(t,d.tf),120,pal.a1,0,2.5);
+  const s=d.st(t),px=X(s[0]),py=Y(s[1]),mn=Math.min(w,h),vs=mn*.2/Math.max(p.v0,1),as=mn*.1/p.g,a=d.ac(s);
+  arrow(x,px,py,s[2]*vs,0,pal.a2);arrow(x,px,py,0,-s[3]*vs,pal.a3);arrow(x,px,py,s[2]*vs,-s[3]*vs,pal.a4);arrow(x,px,py,a[0]*as,-a[1]*as,'#ef4444');
+  x.fillStyle=pal.ink;x.beginPath();x.arc(px,py,6,0,TAU);x.fill();x.textAlign='left';
+  [['v',pal.a4],['vₓ',pal.a2],['v_y',pal.a3],['a','#ef4444']].forEach((q,i)=>{x.fillStyle=q[1];x.fillText('■ '+q[0],m+8+i*44,16)});
+  x.fillStyle=pal.mu;x.fillText(B('المتجهات بمقاييس مستقلة|Vector scales are independent'),m+8+4*44,16)},
+ res(p,d,t){const s=d.st(t),a=d.ac(s),r=[['الزمن t|Time t',f2(t,3),'s'],['x',f2(s[0]),'m'],['y',f2(s[1]),'m'],['vₓ',f2(s[2]),'m/s'],['v_y',f2(s[3]),'m/s'],['|v|',f2(Math.hypot(s[2],s[3])),'m/s'],['|a|',f2(Math.hypot(a[0],a[1])),'m/s²'],
+  ['أقصى ارتفاع|Max height',f2(d.H),'m'],['زمن الطيران|Time of flight',f2(d.tf,3),'s'],['المدى|Range',f2(d.R),'m']];
+  if(p.drag)r.push(['السرعة الحدّية|Terminal speed',f2(Math.sqrt(p.g/d.k),1),'m/s']);return r},
+ eq(p,d){const th=p.ang*Math.PI/180,vx=p.v0*Math.cos(th),vy=p.v0*Math.sin(th);
+  return p.drag?['dv/dt = −g·ŷ − k|v|·v ,  k = ½ρC_dA/m = '+f2(d.k,5)+' m⁻¹','ρ = 1.225 kg/m³, C_d = 0.47 → RK4, Δt = 2 ms (dashed: vacuum)']:
+  [`x(t) = v₀cosθ·t = ${f2(vx)}·t`,`y(t) = h₀ + v₀sinθ·t − ½gt² = ${f2(p.h0)} ${sg(vy)}·t − ${f2(p.g/2)}·t²`,'H = h₀ + (v₀sinθ)²/2g,  T = [v₀sinθ + √((v₀sinθ)² + 2gh₀)]/g,  R = v₀cosθ·T']},
+ gr(p,d,t){const c={xr:[0,d.span],cur:t,xl:'t (s)'};return[{...c,title:'الارتفاع y(t) (m)|Height y(t) (m)',series:[{f:s=>d.st(s)[1],col:pal.a1,lab:'y'}].concat(p.drag?[{f:s=>d.vac.st(s)[1],col:pal.mu,lab:'vacuum',dash:1}]:[])},
+  {...c,title:'مركّبتا السرعة (m/s)|Velocity components (m/s)',series:[{f:s=>d.st(s)[2],col:pal.a2,lab:'vₓ'},{f:s=>d.st(s)[3],col:pal.a3,lab:'v_y'}]}]}},
+
+{id:'shm',cat:'mech',kind:'phys',dim:'2D',lvl:2,added:1,pop:4,end:'loop',pv:'M0 20C8 -2 16 -2 22 20S36 40 44 20S54 6 60 20S70 30 76 20S86 14 92 20S98 21 100 20',
+ title:'محاكي الحركة التوافقية البسيطة|Simple Harmonic Motion Simulator',desc:'كتلة ونابض: x وv وa والطاقة، مثالي أو متخامد.|Mass–spring: x, v, a and energy, ideal or damped.',
+ ctl:[{id:'m',t:'r',l:'الكتلة m|Mass m',u:'kg',min:.1,max:10,step:.1,v:1},{id:'k',t:'r',l:'ثابت النابض k|Spring constant k',u:'N/m',min:1,max:100,step:1,v:20},
+ {id:'A',t:'r',l:'السعة A|Amplitude A',u:'m',min:.02,max:.8,step:.01,v:.4},{id:'ph',t:'r',l:'الطور الابتدائي φ|Initial phase φ',u:'rad',min:-3.14,max:3.14,step:.01,v:0},
+ {id:'b',t:'r',l:'معامل التخميد b|Damping b',u:'N·s/m',min:0,max:15,step:.05,v:0},{id:'gv',t:'c',l:'نابض رأسي مع الجاذبية|Vertical spring with gravity',v:false}],
+ pre:[['مثالي|Ideal',{b:0}],['تخميد خفيف|Light damping',{b:.8}],['حرج|Critical',{b:8.94427191}],['فوق الحرج|Overdamped',{b:14}]],
+ learn:{ov:'كتلة على نابض تتسارع نحو الاتزان بما يتناسب مع الإزاحة (قانون هوك) فتنتج حركة جيبية. ω₀ = √(k/m)، T = 2π/ω₀.|A mass on a spring accelerates toward equilibrium in proportion to displacement (Hooke’s law), giving sinusoidal motion. ω₀ = √(k/m), T = 2π/ω₀.',
+ asm:'نابض مثالي وتخميد خطي −bv، والحلول التحليلية دقيقة بلا انجراف عددي: x(0)=A cosφ، v(0)=−Aω₀ sinφ. مع الجاذبية يُقاس x من الاتزان الجديد (mg/k) ولا تتغير الدورة.|Ideal spring, linear drag −bv, exact closed-form solutions (no numerical drift): x(0) = A cosφ, v(0) = −Aω₀ sinφ. With gravity, x is measured from the shifted equilibrium (mg/k); the period is unchanged.',
+ exp:'ارفع b: أقل من 2√(km) ناقص التخميد، عنده حرج، فوقه فوق الحرج. الدورة المثالية لا تعتمد على A.|Raise b: below 2√(km) is underdamped, at it critical, above it overdamped. The ideal period is independent of A.'},
+ calc(p){const w0=Math.sqrt(p.k/p.m),ga=p.b/(2*p.m),x0=p.A*Math.cos(p.ph),v0=-p.A*w0*Math.sin(p.ph),ds=ga*ga-w0*w0,e6=1e-6*w0*w0;let reg,xv,span,wd=0;
+  if(p.b<1e-9){reg='ideal';xv=t=>[p.A*Math.cos(w0*t+p.ph),-p.A*w0*Math.sin(w0*t+p.ph)];span=5*TAU/w0}
+  else if(ds<-e6){reg='under';wd=Math.sqrt(-ds);const C2=(v0+ga*x0)/wd;xv=t=>{const e=Math.exp(-ga*t),c=Math.cos(wd*t),s=Math.sin(wd*t);return[e*(x0*c+C2*s),e*((-ga*x0+wd*C2)*c+(-ga*C2-wd*x0)*s)]};span=5*TAU/wd}
+  else if(ds<=e6){reg='crit';const c=v0+ga*x0;xv=t=>{const e=Math.exp(-ga*t);return[e*(x0+c*t),e*(v0-ga*c*t)]};span=Math.min(Math.max(6/ga,2),40)}
+  else{reg='over';const sq=Math.sqrt(ds),r1=-ga+sq,r2=-ga-sq,c1=(v0-r2*x0)/(r1-r2),c2=x0-c1;xv=t=>{const e1=Math.exp(r1*t),e2=Math.exp(r2*t);return[c1*e1+c2*e2,c1*r1*e1+c2*r2*e2]};span=Math.min(Math.max(5/-r1,2),40)}
+  return{w0,ga,reg,wd,span,st:t=>{const q=xv(t);return[q[0],q[1],-(p.k*q[0]+p.b*q[1])/p.m]}}},
+ draw(c,p,d,t){const{ctx:x,w,h}=fit(c);x.clearRect(0,0,w,h);const xx=d.st(t)[0],V=p.gv,sc=V?h*.3:w*.36,bw=46;
+  const sp=(a,b,e,f)=>{const N=14,dx=e-a,dy=f-b,L=Math.hypot(dx,dy)||1;x.strokeStyle=pal.a1;x.lineWidth=2.5;x.beginPath();x.moveTo(a,b);
+   for(let i=1;i<N;i++){const q=i/N,o=(i%2?1:-1)*11;x.lineTo(a+dx*q-dy/L*o,b+dy*q+dx/L*o)}x.lineTo(e,f);x.stroke()};
+  x.fillStyle=pal.ln;x.strokeStyle=pal.mu;x.lineWidth=1;x.font='12px system-ui';x.textAlign='center';let bx,by;
+  if(!V){const cy=h*.55,xe=w/2;bx=xe+xx*sc;by=cy;x.fillRect(0,cy+bw/2,w,5);x.fillRect(6,cy-60,8,120);sp(14,cy,bx-bw/2,cy);x.setLineDash([4,4]);x.beginPath();x.moveTo(xe,cy-60);x.lineTo(xe,cy+60);x.stroke();x.setLineDash([])}
+  else{const ye=h*.55,xe=w/2;bx=xe;by=ye+xx*sc;x.fillRect(xe-70,4,140,8);sp(xe,12,xe,by-bw/2);x.setLineDash([4,4]);x.beginPath();x.moveTo(xe-70,ye);x.lineTo(xe+70,ye);x.stroke();x.setLineDash([])}
+  x.fillStyle=pal.a2;x.fillRect(bx-bw/2,by-bw/2,bw,bw);x.fillStyle='#fff';x.fillText('m',bx,by+4);x.fillStyle=pal.mu;x.fillText('x = '+f2(xx,3)+' m',w/2,h-8)},
+ res(p,d,t){const q=d.st(t),KE=.5*p.m*q[1]*q[1],PE=.5*p.k*q[0]*q[0],r=[['الإزاحة x|Displacement x',f2(q[0],3),'m'],['السرعة v|Velocity v',f2(q[1],3),'m/s'],['التسارع a|Acceleration a',f2(q[2],3),'m/s²'],
+  ['طاقة الحركة KE|Kinetic KE',f2(KE,3),'J'],['طاقة الوضع PE|Potential PE',f2(PE,3),'J'],['الطاقة الكلية E|Total E',f2(KE+PE,3),'J'],['ω₀ = √(k/m)',f2(d.w0,3),'rad/s'],['T₀ = 2π/ω₀',f2(TAU/d.w0,3),'s'],['f₀ = 1/T₀',f2(d.w0/TAU,3),'Hz'],
+  ['النظام|Regime',{ideal:'مثالي (بلا تخميد)|Ideal (undamped)',under:'ناقص التخميد|Underdamped',crit:'حرج|Critical',over:'فوق الحرج|Overdamped'}[d.reg],'']];
+  if(p.b>=1e-9)r.push(['γ = b/2m',f2(d.ga,3),'s⁻¹']);if(d.reg==='under')r.push(['ω_d',f2(d.wd,3),'rad/s'],['T_d = 2π/ω_d',f2(TAU/d.wd,3),'s']);if(p.gv)r.push(['Δ = mg/k',f2(p.m*9.81/p.k,3),'m']);return r},
+ eq(p,d){const e=[d.reg==='ideal'?`x(t) = A·cos(ωt + φ) = ${f2(p.A)}·cos(${f2(d.w0,3)}·t ${sg(p.ph)})`:'m·ẍ + b·ẋ + k·x = 0   (x(0) = A cosφ,  v(0) = −Aω₀ sinφ)',`ω₀ = √(k/m) = √(${f2(p.k)}/${f2(p.m)}) = ${f2(d.w0,3)} rad/s`];
+  if(d.reg==='under')e.splice(1,0,`x(t) = e^(−γt)[x₀cos ω_d t + ((v₀+γx₀)/ω_d)·sin ω_d t],  ω_d = √(ω₀²−γ²) = ${f2(d.wd,3)}`);
+  if(d.reg==='crit')e.splice(1,0,'x(t) = e^(−γt)[x₀ + (v₀+γx₀)t],  γ = ω₀');if(d.reg==='over')e.splice(1,0,'x(t) = c₁e^(r₁t) + c₂e^(r₂t),  r = −γ ± √(γ²−ω₀²)');return e},
+ gr(p,d,t){const c={xr:[0,d.span],cur:t,xl:'t (s)'},KE=s=>.5*p.m*d.st(s)[1]**2,PE=s=>.5*p.k*d.st(s)[0]**2;
+  return[{...c,title:'الإزاحة x(t) (m)|Displacement x(t) (m)',series:[{f:s=>d.st(s)[0],col:pal.a1,lab:'x'}].concat(p.b>=1e-9?[{f:s=>p.A*Math.cos(d.w0*s+p.ph),col:pal.mu,lab:'ideal',dash:1}]:[])},
+  {...c,title:'السرعة v(t) (m/s)|Velocity v(t) (m/s)',series:[{f:s=>d.st(s)[1],col:pal.a2,lab:'v'}]},{...c,title:'التسارع a(t) (m/s²)|Acceleration a(t) (m/s²)',series:[{f:s=>d.st(s)[2],col:pal.a3,lab:'a'}]},
+  {...c,title:'الطاقة (J)|Energy (J)',series:[{f:KE,col:pal.a2,lab:'KE'},{f:PE,col:pal.a3,lab:'PE'},{f:s=>KE(s)+PE(s),col:pal.a1,lab:'E'}]}]}}
+];
+
+const catName=id=>B(CATS.find(c=>c[0]===id)[1]);
+function favBtn(s){const b=h('button',{'aria-label':t('fav'),'aria-pressed':String(fav.includes(s.id)),onclick:()=>{fav=fav.includes(s.id)?fav.filter(i=>i!==s.id):[...fav,s.id];SV('fav',fav);b.textContent=fav.includes(s.id)?'★':'☆';b.setAttribute('aria-pressed',String(fav.includes(s.id)))}},fav.includes(s.id)?'★':'☆');return b}
+function card(s){const pv=h('div',{class:'pv','aria-hidden':'true'});pv.innerHTML=`<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="${s.pv}" fill="var(--a1)" fill-opacity=".14" stroke="var(--a1)" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+ return h('article',{class:'card'},pv,h('div',{class:'meta'},h('span',{class:'bd'},catName(s.cat)),h('span',{class:'bd'},B(LV[s.lvl-1])),h('span',{class:'bd'},s.dim),favBtn(s)),h('h3',{},B(s.title)),h('p',{class:'mu'},B(s.desc)),h('a',{class:'btn',href:'#'+s.id},t('open')))}
+const learn=s=>h('details',{class:'card',open:true},h('summary',{},h('b',{},t('learn'))),['ov','asm','exp'].map(k=>h('div',{},h('h4',{},t(k)),h('p',{class:'mu'},B(s.learn[k])))));
+const related=s=>h('div',{class:'card'},h('b',{},t('related')),h('ul',{},SIMS.filter(o=>o.id!==s.id).sort((a,b)=>(b.cat===s.cat)-(a.cat===s.cat)).slice(0,3).map(o=>h('li',{},h('a',{href:'#'+o.id},B(o.title))))));
+
+function home(){ws=null;const root=$('#app');root.textContent='';
+ const grid=h('div',{class:'g3'}),q=h('input',{type:'search',id:'q',placeholder:t('ph'),'aria-label':t('ph')}),al=['',t('all')];q.value=flt.q;
+ const list=()=>{const n=norm(flt.q),r=SIMS.filter(s=>(!flt.cat||s.cat===flt.cat)&&(!flt.kind||s.kind===flt.kind)&&(!flt.dim||s.dim===flt.dim)&&(!flt.lvl||''+s.lvl===flt.lvl)&&(!n||norm(s.title+' '+s.desc+' '+CATS.find(c=>c[0]===s.cat)[1]).includes(n)))
+   .sort((a,b)=>flt.sort==='pop'?(cnt[b.id]||0)-(cnt[a.id]||0)||b.pop-a.pop:b.added-a.added);grid.textContent='';grid.append(...(r.length?r.map(s=>card(s)):[h('p',{class:'mu'},t('none'))]))};
+ q.oninput=()=>{flt.q=q.value;list()};
+ const sel=(k,lb,o)=>{const s=h('select',{'aria-label':lb},o.map(v=>h('option',{value:v[0]},v[1])));s.value=flt[k];s.onchange=()=>{flt[k]=s.value;list()};return h('label',{class:'mu'},lb+' ',s)};
+ const row=(k,ids)=>{const r=ids.map(i=>SIMS.find(s=>s.id===i)).filter(Boolean);return r.length?h('section',{},h('h3',{},t(k)),h('div',{class:'g3'},r.map(s=>card(s)))):null};
+ root.append(h('section',{},h('h1',{},t('hero')),h('p',{class:'mu'},t('sub')),q),
+  h('div',{class:'flt'},sel('cat',t('cat'),[al,...CATS.filter(c=>SIMS.some(s=>s.cat===c[0])).map(c=>[c[0],B(c[1])])]),sel('kind',t('type'),[al,['math',t('math')],['phys',t('phys')]]),sel('dim','2D / 3D',[al,['2D','2D'],['3D','3D']]),
+   sel('lvl',t('lvl'),[al,...LV.map((l,i)=>[''+(i+1),B(l)])]),sel('sort',t('sort'),[['new',t('newest')],['pop',t('pop')]])),
+  h('h3',{},t('lib')),grid,row('recent',rec),row('favs',fav),h('h3',{},t('subj')),
+  h('div',{class:'flt'},CATS.map(c=>{const k=SIMS.filter(s=>s.cat===c[0]).length;return h('button',{disabled:!k,onclick:()=>{flt.cat=c[0];home()}},B(c[1])+' · ',k?''+k:t('soon'))})),
+  h('div',{class:'card mu'},t('how')));list()}
+
+function openSim(sim,keep){
+ if(!(keep&&ws&&ws.sim===sim)){const p={};sim.ctl.forEach(c=>p[c.id]=c.v);ws={sim,p,t:0,play:!!sim.end,sp:1,pre:LS('pre:'+sim.id,{})};
+  rec=[sim.id,...rec.filter(i=>i!==sim.id)].slice(0,6);cnt[sim.id]=(cnt[sim.id]||0)+1;SV('rec',rec);SV('cnt',cnt)}
+ const W=ws,root=$('#app'),rows=[],resB=h('div',{class:'res'}),eqB=h('div',{class:'eq'}),warnB=h('div'),ctlB=h('div'),grB=h('div'),cv=h('canvas',{id:'cv',role:'img','aria-label':B(sim.title)}),
+ playB=h('button',{onclick:()=>{if(W.play)W.play=false;else{if(sim.end==='stop'&&W.t>=W.d.span)W.t=0;W.play=true}W.sync()}});
+ root.textContent='';Object.assign(W,{cv,res:resB,eq:eqB,rk:'',ek:''});
+ W.sync=()=>{playB.textContent=W.play?'⏸ '+t('pause'):'▶ '+t('play')};
+ const step=k=>{W.play=false;W.t=Math.max(0,W.t+k*(W.d.span||1)/100);if(sim.end==='stop')W.t=Math.min(W.t,W.d.span);W.sync()},
+ spd=h('select',{'aria-label':t('speed'),onchange:()=>{W.sp=+spd.value}},[.1,.25,.5,1,2,4].map(v=>h('option',{value:v},'×'+v))),
+ refresh=()=>{W.d=sim.calc(W.p);if(sim.end==='stop')W.t=Math.min(W.t,W.d.span);rows.forEach(r=>{r[0].hidden=r[1].show?!r[1].show(W.p):false});
+  warnB.textContent='';(sim.warn?sim.warn(W.p,W.d):[]).forEach(m=>warnB.append(h('div',{class:'warn'},B(m))))},
+ loadP=q=>{const p={};sim.ctl.forEach(c=>p[c.id]=c.v);W.p=Object.assign(p,q);renderCtl();refresh()};
+ function renderCtl(){ctlB.textContent='';rows.length=0;
+  sim.ctl.forEach(c=>{const row=h('div',{class:'row'+(c.t==='c'?' t':'')}),id='c_'+c.id,lab=h('label',{for:id},B(c.l),c.u?` (${c.u})`:''),v0=W.p[c.id];
+   if(c.t==='r'){const rg=h('input',{type:'range',min:c.min,max:c.max,step:c.step,id}),nm=h('input',{type:'number',min:c.min,max:c.max,step:c.step,'aria-label':B(c.l)});rg.value=nm.value=v0;
+    const put=v=>{v=Math.min(c.max,Math.max(c.min,isFinite(v)?v:c.v));W.p[c.id]=v;rg.value=v;refresh();return v};
+    rg.oninput=()=>{nm.value=put(+rg.value)};nm.oninput=()=>{if(nm.value!=='')put(+nm.value)};nm.onchange=()=>{nm.value=put(+nm.value)};row.append(lab,rg,nm)}
+   else if(c.t==='c'){const cb=h('input',{type:'checkbox',role:'switch',id});cb.checked=!!v0;cb.onchange=()=>{W.p[c.id]=cb.checked;refresh()};row.append(cb,lab)}
+   else if(c.t==='s'){const se=h('select',{id},c.o.map(o=>h('option',{value:o[0]},B(o[1]))));se.value=v0;se.onchange=()=>{W.p[c.id]=se.value;refresh()};row.append(lab,se)}
+   else{const ti=h('input',{type:'text',id,dir:'ltr',spellcheck:'false',autocomplete:'off'});ti.value=v0;ti.oninput=()=>{W.p[c.id]=ti.value;refresh()};row.append(lab,ti,h('small',{class:'mu'},t('hint')))}
+   rows.push([row,c]);ctlB.append(row)});
+  const pre=h('select',{'aria-label':t('presets')},h('option',{value:''},t('presets')+'…'),(sim.pre||[]).map((q,i)=>h('option',{value:'b'+i},B(q[0]))),Object.keys(W.pre).map(n=>h('option',{value:'u'+n},'★ '+n)));
+  pre.onchange=()=>{const v=pre.value;if(v)loadP(v[0]==='b'?sim.pre[+v.slice(1)][1]:W.pre[v.slice(1)])};
+  const nm=h('input',{type:'text',maxlength:30,placeholder:t('pname'),'aria-label':t('pname')});
+  ctlB.append(h('hr'),pre,h('div',{class:'bar'},nm,h('button',{onclick:()=>{const n=nm.value.trim();if(n){W.pre[n]={...W.p};SV('pre:'+sim.id,W.pre);renderCtl()}}},t('save'))),h('button',{onclick:()=>loadP({})},t('resetp')))}
+ spd.value=W.sp;renderCtl();refresh();W.sync();
+ W.gcs=sim.gr(W.p,W.d,0).map(()=>h('canvas',{class:'gc'}));grB.append(...W.gcs);
+ const bar=sim.end?h('div',{class:'bar'},h('button',{'aria-label':'−',onclick:()=>step(-1)},'⏪'),playB,h('button',{'aria-label':'+',onclick:()=>step(1)},'⏩'),h('button',{onclick:()=>{W.t=0;W.play=true;W.sync()}},'↺ '+t('restart')),h('label',{class:'mu'},t('speed')+' ',spd)):null;
+ root.append(h('nav',{class:'crumb'},h('a',{href:'#'},t('home')),'/',catName(sim.cat),'/',h('b',{},B(sim.title)),favBtn(sim)),
+  h('div',{class:'ws'},h('div',{},h('div',{class:'card'},cv),bar,h('div',{class:'card'},eqB),warnB,h('div',{class:'card'},h('h3',{},t('results')),resB),h('div',{class:'card'},h('h3',{},t('graphs')),grB)),
+   h('aside',{},h('div',{class:'card'},h('h3',{},t('params')),ctlB),learn(sim),related(sim))))}
+
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min((ts-last)/1000,.1);last=ts;
+ if(!ws||!ws.d||!ws.cv.isConnected)return;const{sim,d}=ws;
+ if(ws.play&&sim.end){ws.t+=dt*ws.sp;if(sim.end==='stop'&&ws.t>=d.span){ws.t=d.span;ws.play=false;ws.sync()}else if(sim.end==='loop'&&ws.t>d.span)ws.t%=d.span}
+ try{sim.draw(ws.cv,ws.p,d,ws.t);sim.gr(ws.p,d,ws.t).forEach((g,i)=>graph(ws.gcs[i],g));
+  const rr=sim.res(ws.p,d,ws.t),key=lang+JSON.stringify(rr);
+  if(key!==ws.rk){ws.rk=key;ws.res.textContent='';rr.forEach(q=>ws.res.append(h('div',{},h('small',{},B(q[0])),h('b',{},B(String(q[1]))+(q[2]?' '+q[2]:'')))))}
+  const ee=sim.eq(ws.p,d,ws.t).join('\n');if(ee!==ws.ek){ws.ek=ee;ws.eq.textContent=ee}}catch(e){console.error(e)}}
+
+function hdr(){const e=$('#hd');e.textContent='';
+ e.append(h('a',{class:'logo',href:'#'},'⚛ NEXUS ',h('b',{},'SCIENCE LAB')),
+  h('button',{'aria-label':'Language',onclick:()=>{lang=lang==='ar'?'en':'ar';SV('lang',lang);applyL();route(true)}},lang==='ar'?'English':'العربية'),
+  h('button',{'aria-label':'Theme',onclick:()=>{theme=theme==='dark'?'light':'dark';SV('theme',theme);applyT();route(true)}},theme==='dark'?'☀':'☾'))}
+function applyT(){document.documentElement.dataset.theme=theme;const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();
+ pal={bg:g('--p'),ink:g('--ink'),mu:g('--mu'),ln:g('--ln'),a1:g('--a1'),a2:g('--a2'),a3:g('--a3'),a4:g('--a4')}}
+function applyL(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';hdr()}
+function route(keep){const s=SIMS.find(o=>o.id===location.hash.slice(1));s?openSim(s,keep):home();if(!keep)scrollTo(0,0)}
+addEventListener('hashchange',()=>route(false));
+applyT();applyL();route(false);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
